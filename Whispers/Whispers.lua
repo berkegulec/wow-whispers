@@ -42,7 +42,8 @@ local Strip = { tabs = {} }
 local Alert = { at = {} }
 local Chat = {}
 local Tr = {
-  wait = {},
+  wait = {}, -- short name -> asked translation (older AI Chat: matched by the printed name)
+  byID = {}, -- chat line ID -> the same asked translation
   ids = setmetatable({}, { __mode = "k" }), -- line -> chat line ID (this session only)
   busy = setmetatable({}, { __mode = "k" }), -- line -> time the translation was asked
   done = setmetatable({}, { __mode = "k" }), -- line -> translated
@@ -1617,9 +1618,12 @@ end
 -- AI Chat translation (optional)
 --
 -- AI Chat adds its own chat filter at login and remembers each incoming line by its line
--- ID; its link "addon:claudechat:tr:<id>" asks for a translation, and the answer is printed
--- to the chat frame as "Claude <name>: <text>". We click that link for the player and copy
--- the printed answer into the window. Nothing in AI Chat is changed.
+-- ID; its link "addon:claudechat:tr:<id>" asks for a translation. We click that link for
+-- the player. AI Chat announces the answer with the same line ID (EventRegistry
+-- "ClaudeChat.Translation": id, ok, text) and also prints it to the chat frame as
+-- "Claude <name>: <text>". The ID is what we match: Battle.net friends' names reach
+-- addons only as |K...|k codes, so the printed name cannot be matched to the window.
+-- Older AI Chat versions only print: then the printed name is matched (character names).
 ---------------------------------------------------------------------------
 
 function Tr.on()
@@ -1640,30 +1644,50 @@ function Tr.request(key, l)
     return
   end
   Tr.busy[l] = GetTime()
-  Tr.wait[Tr.short(p)] = { key = key, at = GetTime(), line = l }
+  local wait = { key = key, at = GetTime(), line = l, id = id }
+  Tr.wait[Tr.short(p)] = wait
+  Tr.byID[id] = wait
   PM.refresh(key)
   if SetItemRef then
     pcall(SetItemRef, "addon:claudechat:tr:" .. id .. ":0", "[" .. L"Translate" .. "]", "LeftButton", DEFAULT_CHAT_FRAME)
   end
 end
 
+-- The answer goes right under its original line; without one [Translate] comes back.
+function Tr.finish(wait, ok, text)
+  Tr.busy[wait.line] = nil
+  Tr.byID[wait.id] = nil
+  for name, w in pairs(Tr.wait) do
+    if w == wait then
+      Tr.wait[name] = nil
+    end
+  end
+  local p = PM.get(wait.key)
+  if p and ok and type(text) == "string" and text ~= "" then
+    Tr.done[wait.line] = true
+    PM.add(p, "t", text, nil, wait.line)
+  elseif p then
+    PM.refresh(wait.key)
+  end
+end
+
+-- AI Chat's announcement (see above). From the first one on, the chat line is not parsed.
+function Tr.answer(id, ok, text)
+  Tr.events = true
+  local wait = Tr.byID[tonumber(id)]
+  if wait then
+    Tr.finish(wait, ok, text)
+  end
+end
+
 function Tr.mirror(_, text)
-  if not next(Tr.wait) or type(text) ~= "string" or UI.secret(text) then
+  if Tr.events or not next(Tr.wait) or type(text) ~= "string" or UI.secret(text) then
     return
   end
   local who, body = text:match("^|cffd97757Claude|r |cff8a8a8a(.-):|r (.*)$")
   local wait = who and Tr.wait[who:lower()]
-  if not wait then
-    return
-  end
-  Tr.wait[who:lower()] = nil
-  Tr.busy[wait.line] = nil
-  local p = PM.get(wait.key)
-  if p and GetTime() - wait.at <= TR_WAIT then
-    Tr.done[wait.line] = true
-    PM.add(p, "t", body, nil, wait.line)
-  else
-    PM.refresh(wait.key)
+  if wait then
+    Tr.finish(wait, GetTime() - wait.at <= TR_WAIT, body)
   end
 end
 
@@ -1677,6 +1701,16 @@ function Tr.hook()
     if frame and frame.AddMessage then
       hooksecurefunc(frame, "AddMessage", Tr.mirror)
     end
+  end
+  if EventRegistry and EventRegistry.RegisterCallback then
+    -- Registered with an owner, the callback gets the owner first: accept it with or without.
+    pcall(EventRegistry.RegisterCallback, EventRegistry, "ClaudeChat.Translation", function(first, ...)
+      if first == Tr then
+        Tr.answer(...)
+      else
+        Tr.answer(first, ...)
+      end
+    end, Tr)
   end
 end
 

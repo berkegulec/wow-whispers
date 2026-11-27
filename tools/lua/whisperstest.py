@@ -156,6 +156,17 @@ local filters = {}
 function ChatFrame_AddMessageEventFilter(event, fn) filters[event] = filters[event] or {} table.insert(filters[event], fn) end
 local itemRefs = {}
 function SetItemRef(link) itemRefs[#itemRefs + 1] = link end
+-- Like Blizzard's CallbackRegistry: with an owner the callback gets the owner first.
+EventRegistry = { callbacks = {} }
+function EventRegistry:RegisterCallback(event, fn, owner)
+  self.callbacks[event] = self.callbacks[event] or {}
+  table.insert(self.callbacks[event], { fn = fn, owner = owner })
+end
+function EventRegistry:TriggerEvent(event, ...)
+  for _, c in ipairs(self.callbacks[event] or {}) do
+    if c.owner ~= nil then c.fn(c.owner, ...) else c.fn(...) end
+  end
+end
 function issecretvalue(v) return v == "<secret>" end
 ERR_CHAT_PLAYER_NOT_FOUND_S = "No player named '%s' is currently playing."
 NUM_CHAT_WINDOWS = 1
@@ -453,6 +464,33 @@ C_BattleNet = { GetAccountInfoByID = function(id) if id == 77 then return { batt
 hidden = chat("CHAT_MSG_BN_WHISPER", W("naber kanka", "|Kq5|k", 512, "", "", 77))
 local B = win("bn:kardes#1234")
 check("Battle.net: own window, BattleTag key, live name in the title", hidden and B and B:IsShown() and B.title:GetText():find("|Kq5|k", 1, true) and lastLine(B) == "naber kanka" and last(B)._bg[1] == 0.1)
+-- Translation for a Battle.net friend: AI Chat can only print the |K...|k code as the name,
+-- so the answer is matched by the chat line ID it announces. Two asked in a row both land.
+local bs1 = last(B)
+bs1.tr:Click()
+check("Battle.net [Çevir] clicks AI Chat's link for that line", itemRefs[#itemRefs] == "addon:claudechat:tr:512:0")
+chat("CHAT_MSG_BN_WHISPER", W("geliyomuuuu", "|Kq5|k", 513, "", "", 77))
+local bs2 = last(B)
+bs2.tr:Click()
+check("second line from the same friend asked too", itemRefs[#itemRefs] == "addon:claudechat:tr:513:0" and bs1.tr.label:GetText():find("Çevriliyor", 1, true))
+EventRegistry:TriggerEvent("ClaudeChat.Translation", 512, true, "what's up bro")
+ChatFrame1:AddMessage("|cffd97757Claude|r |cff8a8a8a|Kq5|k:|r what's up bro")
+EventRegistry:TriggerEvent("ClaudeChat.Translation", 513, true, "are you coming")
+ChatFrame1:AddMessage("|cffd97757Claude|r |cff8a8a8a|Kq5|k:|r are you coming")
+-- Bubble frames are pooled and change lines on redraw: compare by text.
+local bl, i1, i2, n2 = bubbles(B), nil, nil, 0
+for i, b in ipairs(bl) do
+  local t = b.text:GetText()
+  if t == "what's up bro" then i1 = i end
+  if t == "are you coming" then i2, n2 = i, n2 + 1 end
+end
+local function textAt(i) return bl[i] and bl[i].text:GetText() end
+check("Battle.net: each answer right under its own line, no [Çevir] left",
+  i1 and i2 and textAt(i1 - 1) == "naber kanka" and textAt(i2 - 1) == "geliyomuuuu"
+  and not bl[i1 - 1].tr:IsShown() and not bl[i2 - 1].tr:IsShown())
+check("the printed chat line is not copied a second time", n2 == 1)
+EventRegistry:TriggerEvent("ClaudeChat.Translation", 999, true, "someone else's line")
+check("an announcement for another line is ignored", not has(B, "someone else's line"))
 B.input:SetText("iyi")
 B.input._scripts.OnEnterPressed(B.input)
 check("Battle.net reply goes through BNSendWhisper", sent[#sent].kind == "BN" and sent[#sent].target == 77)
