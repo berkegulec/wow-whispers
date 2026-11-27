@@ -1,6 +1,6 @@
 # Whispers
 
-> Türkçe açıklama: [BENIOKU.md](BENIOKU.md).
+> Türkçe açıklama: [README.tr.md](README.tr.md).
 
 A small World of Warcraft: Forever addon with Knight Online style private message windows ("Fısıltılar" in Turkish). One small window per person, minimized to blinking tabs. It works on its own; [AI Chat](https://github.com/berkegulec/wow-ai-bridge) is optional (translation).
 
