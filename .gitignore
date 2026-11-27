@@ -1,0 +1,15 @@
+# Fonts: only the bundled open-licence font (Noto Sans, OFL; licence next to it)
+*.ttf
+*.otf
+!Whispers/Fonts/NotoSans-Regular.ttf
+
+# Python
+__pycache__/
+*.pyc
+
+# Packages and local files
+*.zip
+*.log
+.vscode/
+.claude/settings.local.json
+.env
