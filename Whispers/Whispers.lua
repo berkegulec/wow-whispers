@@ -826,6 +826,9 @@ function PM.refreshPresence()
       PM.title(f, p)
     end
   end
+  if Strip.frame and Strip.frame:IsShown() then
+    Strip.refresh()
+  end
   List.changed()
 end
 
@@ -1731,6 +1734,9 @@ function PM.onWhisper(event, msg, author, ...)
   end
   PM.replyTarget(author, bn and "BN_WHISPER" or "WHISPER")
   PM.incoming(p, l, guid)
+  if Strip.frame and Strip.frame:IsShown() then
+    Strip.refresh()
+  end
 end
 
 for _, event in ipairs({ "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM", "CHAT_MSG_BN_WHISPER", "CHAT_MSG_BN_WHISPER_INFORM" }) do
@@ -1751,6 +1757,9 @@ function PM.notice(event, author, label, msg)
     local f = PM.windows[p.key]
     if f and f:IsShown() then
       PM.title(f, p)
+    end
+    if Strip.frame and Strip.frame:IsShown() then
+      Strip.refresh()
     end
     List.changed()
   end
@@ -1779,6 +1788,9 @@ function PM.events.CHAT_MSG_SYSTEM(_, msg)
     local f = PM.windows[key]
     if f and f:IsShown() then
       PM.title(f, p)
+    end
+    if Strip.frame and Strip.frame:IsShown() then
+      Strip.refresh()
     end
     List.changed()
   end
@@ -2194,8 +2206,13 @@ function Strip.hint(b)
   if not p then
     return
   end
+  local info = PM.presence(p)
+  local stLabel = (info.status == "online" and L"Online") or (info.status == "away" and L"Away") or L"Offline"
+  local stHex = (info.status == "online" and "|cff33d17a") or (info.status == "away" and "|cffffbf3d") or "|cff8a8a8a"
+  local extra = (p.note and p.note ~= "" and p.note) or info.game or info.zone or nil
+  local statusLine = stHex .. stLabel .. "|r" .. (extra and ("  |cff8a8a8a" .. extra .. "|r") or "")
   local last = p.lines[#p.lines]
-  local text = PM.nameColor(p) .. (PM.live[p.key] or PM.shortName(p)) .. "|r"
+  local text = PM.nameColor(p) .. (PM.live[p.key] or PM.shortName(p)) .. "|r\n" .. statusLine
   if last then
     text = text .. "\n" .. UI.preview(last.m, 70)
   end
@@ -2224,9 +2241,18 @@ function Strip.tab(i)
   hl:SetPoint("TOPLEFT", 1, -1)
   hl:SetPoint("BOTTOMRIGHT", -1, 1)
   hl:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.22)
+  b.dotBg = b:CreateTexture(nil, "OVERLAY", nil, -1)
+  b.dotBg:SetSize(8, 8)
+  b.dotBg:SetColorTexture(0, 0, 0, 0.65)
+  b.dot = b:CreateTexture(nil, "OVERLAY", nil, 1)
+  b.dot:SetSize(6, 6)
+  b.dot:SetPoint("LEFT", 7, 0)
+  b.dotBg:SetPoint("CENTER", b.dot, "CENTER", 0, 0)
   b.text = b:CreateFontString(nil, "OVERLAY")
   b.text:SetFontObject(Font.buttonHi)
-  b.text:SetPoint("CENTER")
+  b.text:SetPoint("LEFT", b.dot, "RIGHT", 5, 0)
+  b.text:SetPoint("RIGHT", -6, 0)
+  b.text:SetJustifyH("CENTER")
   b.text:SetWordWrap(false)
   b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   b:RegisterForDrag("LeftButton")
@@ -2323,13 +2349,16 @@ function Strip.refresh()
     local p = PM.get(key)
     local b = Strip.tab(i)
     b.key = key
+    local info = PM.presence(p)
+    local col = STATUS_COLOR[info.status or "offline"] or STATUS_COLOR.offline
+    b.dot:SetColorTexture(col[1], col[2], col[3], 1)
     local unread = PM.unreadOf(key)
     local text = PM.shortName(p)
     if unread > 0 then
       text = text .. " |cffffd200(" .. unread .. ")|r"
     end
     b.text:SetText(text)
-    local w = math.min(160, math.max(64, math.floor(b.text:GetStringWidth() + 18)))
+    local w = math.min(170, math.max(68, math.floor(b.text:GetStringWidth() + 28)))
     b:SetWidth(w)
     if i > 1 and (i - 1) % TABS_PER_ROW == 0 then
       row, x = row + 1, 0

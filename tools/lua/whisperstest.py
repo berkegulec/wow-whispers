@@ -525,7 +525,12 @@ check("only an awaited translation is copied", not has(T, "Unasked"))
 -- Minimize to a tab
 T.mini:Click()
 local tb = tabs()
-check("minimize: window hidden, one tab 'Thrall'", not T:IsShown() and #tb == 1 and tb[1].text:GetText() == "Thrall" and WhispersStrip:IsShown())
+check("minimize: window hidden, one tab 'Thrall' with online status dot and dark backing",
+  not T:IsShown() and #tb == 1 and tb[1].text:GetText() == "Thrall" and WhispersStrip:IsShown()
+  and tb[1].dot and tb[1].dotBg and approx(tb[1].dot._color[1], 0.2) and approx(tb[1].dot._color[2], 0.82))
+tb[1]._scripts.OnEnter(tb[1])
+check("minimized tab hover hint shows Turkish online status", WhispersHint and WhispersHint.text:GetText():find("Çevrimiçi", 1, true))
+tb[1]._scripts.OnLeave(tb[1])
 check("strip sits above the chat box", WhispersStrip._point[2] == ChatFrame1 and WhispersStrip._point[3] == "TOPLEFT")
 check("PM button first on the strip, tabs after it", pmButton() and pmButton():IsShown() and tb[1]._point[4] == 37)
 check("state saved in per-character WhispersCharDB.states as minimized", WhispersCharDB.states["c:thrall"].state == "min" and WhispersDB.people["c:thrall"].state == nil)
@@ -742,6 +747,18 @@ check("offline notice in the window, hidden, offline grey dot",
   hidden and lastLine(T):find("Çevrimiçi değil", 1, true) and approx(T.dot._color[1], 0.45))
 hidden = chat("CHAT_MSG_SYSTEM", "No player named 'Kimse' is currently playing.")
 check("offline notice for someone without a window stays in the chat", not hidden)
+-- Live presence transitions on a minimized tab (Jaina is minimized on WhispersTab1)
+check("minimized tab starts with online green dot", WhispersTab1 and WhispersTab1.key == "c:jaina" and approx(WhispersTab1.dot._color[1], 0.2))
+chat("CHAT_MSG_AFK", "Moladayım", "Jaina-Forever")
+WhispersTab1._scripts.OnEnter(WhispersTab1)
+check("AFK while minimized updates tab dot to away amber and tab hint to Uzakta",
+  approx(WhispersTab1.dot._color[1], 1.0) and approx(WhispersTab1.dot._color[2], 0.75)
+  and WhispersHint.text:GetText():find("Uzakta", 1, true))
+chat("CHAT_MSG_SYSTEM", "No player named 'Jaina' is currently playing.")
+WhispersTab1._scripts.OnEnter(WhispersTab1)
+check("offline system notice while minimized updates tab dot to grey and tab hint to Çevrimdışı",
+  approx(WhispersTab1.dot._color[1], 0.45) and WhispersHint.text:GetText():find("Çevrimdışı", 1, true))
+WhispersTab1._scripts.OnLeave(WhispersTab1)
 
 -- Header more button, WhispersMenu actions, /who update, and WhispersNote
 T.more:Click()
@@ -1222,11 +1239,24 @@ T.titleBtn._scripts.OnLeave(T.titleBtn)
 theirs.tr:Click()
 T.mini:Click()
 chat("CHAT_MSG_WHISPER", W("hurry", "Thrall-Forever", 703, "Player-1-HUNTER"))
-check("EN: toast in English", WhispersToast:IsShown() and WhispersToast.text:GetText():find("Click: open, right-click: close", 1, true))
+check("EN: toast in English and minimized tab dot online",
+  WhispersToast:IsShown() and WhispersToast.text:GetText():find("Click: open, right-click: close", 1, true)
+  and approx(WhispersTab1.dot._color[1], 0.2))
 WhispersTab1._scripts.OnEnter(WhispersTab1)
-check("EN: tab hint in English", WhispersHint and WhispersHint.text:GetText():find("Drag: move the strip", 1, true))
+check("EN: tab hint shows Online, note, and instructions in English",
+  WhispersHint and WhispersHint.text:GetText():find("Online", 1, true)
+  and WhispersHint.text:GetText():find("Main tank", 1, true)
+  and WhispersHint.text:GetText():find("Drag: move the strip", 1, true))
+chat("CHAT_MSG_AFK", "brb", "Thrall-Forever")
+WhispersTab1._scripts.OnEnter(WhispersTab1)
+check("EN: minimized tab transitions to Away in dot and hint",
+  approx(WhispersTab1.dot._color[1], 1.0) and WhispersHint.text:GetText():find("Away", 1, true))
 T.mini:GetScript("OnEnter")(T.mini)
 chat("CHAT_MSG_SYSTEM", "No player named 'Thrall' is currently playing.")
+WhispersTab1._scripts.OnEnter(WhispersTab1)
+check("EN: minimized tab transitions to Offline in dot and hint",
+  approx(WhispersTab1.dot._color[1], 0.45) and WhispersHint.text:GetText():find("Offline", 1, true))
+WhispersTab1._scripts.OnLeave(WhispersTab1)
 SlashCmdList.WHISPERS("help")
 SlashCmdList.WHISPERS("settings")
 local O = WhispersSettings
