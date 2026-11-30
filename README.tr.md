@@ -6,18 +6,25 @@ World of Warcraft: Forever için Knight Online'daki gibi özel mesaj pencereleri
 
 ## Neler yapar
 
-- **Kişi başına pencere.** Biri fısıldayınca o kişinin küçük penceresi açılır (savaştayken yalnız sekmesi çıkar, klavye elinden alınmaz). Alttaki kutuya yazıp Enter'a basınca ona fısıltı gider. Normal sohbete `/w isim ...` yazınca da pencere açılır. Battle.net fısıltıları da aynı yoldan geçer.
-- **WhatsApp gibi baloncuklar.** Karşının mesajları solda koyu gri, seninkiler sağda turuncu-kahve baloncukta, her birinin saati içinde; gün değişince ortada Bugün / Dün / tarih, AFK ve çevrimdışı bildirimleri ortada. Uzun mesaj genişliğin dörtte üçünde alt satıra geçer; az mesaj varken pencerenin altında durur.
+- **Kişi başına pencere, savaşta güvenli.** Biri fısıldayınca o kişinin küçük penceresi açılır; savaştayken yalnız sekmesi çıkar ki klavye elinden alınmasın, açık PM pencereleri de savaş başlayınca gizlenip savaş biter bitmez geri gelir. Fare uzaktayken ve yazmıyorken pencereler %55 opaklığa iner, üzerine gelince ya da yazarken %100 netleşir. İsteğe bağlı süzgeçle yabancılar (arkadaş, Battle.net, lonca, grup, sabitlenenler ve eski giden yazışmaların dışındakiler) pencere açmak yerine yalnız sekmeye düşer. Normal sohbete `/w isim ...` yazınca da pencere açılır; Battle.net fısıltıları da aynı yoldan geçer.
+- **WhatsApp gibi baloncuklar, bağlantılar ve kopyalama.** Karşının mesajları solda koyu gri, seninkiler sağda turuncu-kahve baloncukta, her birinin saati içinde; gün değişince ortada Bugün / Dün / tarih, AFK ve çevrimdışı bildirimleri ortada. Uzun mesaj genişliğin dörtte üçünde alt satıra geçer; az mesaj varken pencerenin altında durur. Web ve Discord bağlantıları (`https://`, `www.`, `discord.gg/`) tıklanabilir olur ve kopyalama kutusunu (`Ctrl+C`, kapatmak için `Esc`) açar; oyunun eşya ve büyü bağlantılarını bozmaz. Baloncuğa sağ tık o mesajı, `Shift`+sağ tık tüm konuşma geçmişini kopyalar.
+- **Durum noktası, notlar, sabitleme ve oyuncu menüsü.** Pencere başlığında ve konuşma satırlarında canlı durum noktası (çevrimiçi, uzakta, çevrimdışı) ile ismin yanında kısa notun ya da oyuncunun oyunu/bölgesi görünür; başlığın üzerine gelince durum, seviye ve sınıf, lonca, bölge ya da oyun, BattleTag ve not kutucuğu çıkar. Başlıktaki `...` düğmesi, başlığa sağ tık ya da `/pm` listesinde satıra sağ tık hızlı oyuncu menüsünü açar: Gruba davet et, `/who`, Not ekle/düzenle, Sabitle/kaldır, Arkadaş ekle, İsmi kopyala, Engelle ve 2 tıkla Konuşmayı sil. Sabitlenen konuşmalar (`*`) `/pm` listesinin en üstünde kalır ve 60 kişi sınırında hiç silinmez.
 - **Sekmeler.** Küçült düğmesi pencereyi sohbet kutusunun üstündeki şeritte bir sekmeye çevirir (sekmeyi sürükleyince şerit taşınır). Yeni mesaj gelince sekme yanıp söner ve okunmamış sayısını gösterir, fısıltı sesi çalar, ekranın üstünde kısa bir bildirim çıkar. Sekmeye tık açar, sağ tık kapatır.
-- **Geçmiş ve yerler.** Kişi başına son 100 satır, pencerelerin yeri ve boyu, şerit ve hangi pencerenin açık ya da küçük olduğu karakter başına saklanır (`WhispersCharDB`), `/reload` ve yeniden girişten sonra geri gelir. Pencereyi kapatınca geçmiş kalır (ayardan kapatılabilir).
-- **Konuşmalar listesi.** Şeridin başındaki **PM** düğmesi (ya da tek başına `/pm`) yazıştığın herkesi en yenisi üstte listeler: isim, okunmamış sayısı, saat ve son satır. İsimde ya da mesajda arar (büyük/küçük harf ve Türkçe harf fark etmez, "yardim" yazınca "Yardım" bulunur). Satıra tık o pencereyi açar, iki kez sağ tık o konuşmayı siler.
-- **Normal sohbet.** Fısıltılar varsayılan olarak sol alttaki sohbet kutusunda görünmez (GM fısıltıları kalır; R tuşu yine son yazana cevap verir). AFK/meşgul cevapları ve "oyuncu bulunamadı" o kişinin penceresine yazılır.
+- **Ortak geçmiş, karakter başına düzen.** Konuşmalar (kişi başına son 100 satır), sabitlemeler ve kişi notları varsayılan olarak hesaptaki tüm karakterlerde ortaktır (`WhispersDB`); diğer karakterlerinden kalan satırlarda `KarakterAdı · SS:DD` yazar. Açık ya da küçük pencere durumları, okunmamış sayıları, pencere yerleri/boyutları ve sekme şeridi karakter başına saklanır (`WhispersCharDB`), `/reload` ve yeniden girişten sonra geri gelir. Pencereyi kapatınca geçmiş kalır (ayardan kapatılabilir).
+- **Konuşmalar listesi.** Şeridin başındaki **PM** düğmesi (ya da tek başına `/pm`) yazıştığın herkesi sabitlenenler en üstte ve en yenisi önde listeler: durum noktası, isim, not ya da oyun/bölge, okunmamış sayısı, saat ve son satır. İsimde, notta ya da mesajda arar (büyük/küçük harf ve Türkçe harf fark etmez, "yardim" yazınca "Yardım" bulunur). Satıra tık o pencereyi, sağ tık oyuncu menüsünü açar.
+- **Klavye akışı ve normal sohbet.** Fısıltılar varsayılan olarak sol alttaki sohbet kutusunda görünmez (GM fısıltıları kalır), AFK/meşgul cevapları ve "oyuncu bulunamadı" o kişinin penceresine yazılır. `R` tuşu varsayılan olarak son yazan kişinin PM penceresini açıp odaklanır. PM yazı kutusundayken `Tab` önce okunmamış sekmeyi açar, yoksa açık PM pencereleri arasında gezer (`Shift+Tab` ters yönde); `Yukarı`/`Aşağı` ok tuşları gönderdiğin mesajları geri getirir.
 - **İsteğe bağlı çeviri.** AI Sohbet yüklüyse gelen satırların yanında [Çevir] çıkar; çeviriyi AI Sohbet yapar, cevap pencereye de yazılır.
 - **Türkçe ve İngilizce.** Dil oyuna göre seçilir (oyun Türkçeyse ya da WoWTR kuruluysa Türkçe), ayarlardan değişir.
 
 ## Komutlar ve ayarlar
 
-`/pm <isim> [mesaj]` pencere açar (mesaj yazarsan gönderir), tek başına `/pm` konuşma listesini, `/pm ayarlar` (ya da listedeki Ayarlar düğmesi) ayarları açar: gelen fısıltı (pencere açılsın, savaşta sekme / hep açılsın / yalnız sekme), /w ile pencere, sohbette gizle, yanıp sönme, ses, bildirim, geçmiş kalsın, PM düğmesi, [Çevir], yazı boyutu, dil. `/fisilti` ve `/whispers` da `/pm` gibi çalışır. Oyunun Esc > Ayarlar > AddOns listesinde Fısıltılar sayfası var; düğmeleri ayarları ve konuşma listesini açar.
+`/pm <isim> [mesaj]` pencere açar (mesaj yazarsan gönderir), tek başına `/pm` konuşma listesini, `/pm ayarlar` (ya da listedeki Ayarlar düğmesi) 3 sekmeli ayar penceresini açar:
+
+- **Genel:** dil, karakterler arası ortak geçmiş, kapatınca geçmiş kalsın, PM düğmesi, `[Çevir]`.
+- **Pencere ve savaş:** gelen fısıltı (pencere açılsın / savaşta sekme, hep açılsın, yalnız sekme), yabancılar yalnız sekmeye düşsün, savaşta açık pencereleri gizle, `/w` ile pencere, boştayken pencere opaklığı, yazı boyutu.
+- **Bildirim ve sohbet:** fısıltıları sohbette gizle, cevap tuşu (`R`) PM penceresini açsın, sekme yanıp sönsün, fısıltı sesi, üstte bildirim.
+
+`/fisilti` ve `/whispers` da `/pm` gibi çalışır. Oyunun Esc > Ayarlar > AddOns listesinde Fısıltılar sayfası var; düğmeleri ayarları ve konuşma listesini açar.
 
 ## Kurulum
 
@@ -29,6 +36,7 @@ Kodda yazının anahtarı İngilizcesi, Türkçesi `Whispers/Locale_tr.lua`'da. 
 
 ```powershell
 foreach ($t in "luacompile","lualocals","luaupval","luacheck_lite","luaorder") { python tools\lua\$t.py Whispers\Whispers.lua }
+python tools\lua\luacompile.py Whispers\Locale_tr.lua
 python tools\lua\whisperstest.py Whispers\Whispers.lua
 ```
 
