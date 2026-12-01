@@ -13,3 +13,6 @@ __pycache__/
 .vscode/
 .claude/settings.local.json
 .env
+
+# Ajan hafızası yalnız yerelde (herkese açık repoya girmez)
+docs/agent-memory/
